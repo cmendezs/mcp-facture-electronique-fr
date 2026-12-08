@@ -223,15 +223,32 @@ def register_webhook_tools(mcp: FastMCP) -> None:
         assert_not_read_only("FR_READ_ONLY")
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "create_webhook"
+        payload = {
+            "callback_url": callback_url,
+            "flow_type": flow_type,
+            "flow_direction": flow_direction,
+            "processing_rule": processing_rule,
+            "ack_status": ack_status,
+            "auth_type": auth_type,
+            "auth_user_id": auth_user_id,
+            "auth_user_password": auth_user_password,
+            "auth_token_url": auth_token_url,
+            "auth_client_id": auth_client_id,
+            "auth_client_secret": auth_client_secret,
+            "signature_algo": signature_algo,
+            "signature_key": signature_key,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="create_webhook",
+                action=action,
                 summary=(
                     f"Create webhook subscription: {flow_type} / {flow_direction} "
                     f"-> {callback_url}. "
                     "The AP will POST notifications to this URL."
                 ),
                 token=confirmation_token,
+                payload=payload,
             )
 
         params: dict = {
@@ -377,14 +394,19 @@ def register_webhook_tools(mcp: FastMCP) -> None:
         assert_not_read_only("FR_READ_ONLY")
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "delete_webhook"
+        payload = {
+            "webhook_uid": webhook_uid,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="delete_webhook",
+                action=action,
                 summary=(
                     f"Delete webhook subscription {webhook_uid!r}. "
                     "The AP will stop sending notifications to this webhook."
                 ),
                 token=confirmation_token,
+                payload=payload,
             )
 
         client = get_flow_client()

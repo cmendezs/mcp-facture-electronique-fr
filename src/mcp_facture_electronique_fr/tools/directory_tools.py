@@ -356,11 +356,22 @@ def register_directory_tools(mcp: FastMCP) -> None:
             return {"error": str(exc)}
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "create_routing_code"
+        payload = {
+            "siret": siret,
+            "identifiant_routage": identifiant_routage,
+            "type_identifiant_routage": type_identifiant_routage,
+            "libelle_code_routage": libelle_code_routage,
+            "nature_etablissement": nature_etablissement,
+            "etat_administratif": etat_administratif,
+            "gestion_engagement_juridique": gestion_engagement_juridique,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="create_routing_code",
+                action=action,
                 summary=f"Create routing code {identifiant_routage!r} on SIRET {siret!r}.",
                 token=confirmation_token,
+                payload=payload,
             )
 
         body = CreateCodeRoutageBody(
@@ -438,11 +449,19 @@ def register_directory_tools(mcp: FastMCP) -> None:
         assert_not_read_only("FR_READ_ONLY")
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "replace_routing_code"
+        payload = {
+            "id_instance": id_instance,
+            "type_identifiant_routage": type_identifiant_routage,
+            "libelle_code_routage": libelle_code_routage,
+            "etat_administratif": etat_administratif,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="replace_routing_code",
+                action=action,
                 summary=f"Replace routing code {id_instance!r} entirely.",
                 token=confirmation_token,
+                payload=payload,
             )
 
         body = UpdatePutCodeRoutageBody(
@@ -591,11 +610,22 @@ def register_directory_tools(mcp: FastMCP) -> None:
                 return {"error": str(exc)}
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "create_directory_line"
+        payload = {
+            "siren": siren,
+            "matricule_plateforme": matricule_plateforme,
+            "date_debut_effet": date_debut_effet,
+            "siret": siret,
+            "identifiant_routage": identifiant_routage,
+            "suffixe_adressage": suffixe_adressage,
+            "date_fin_effet": date_fin_effet,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="create_directory_line",
+                action=action,
                 summary=f"Create directory line for SIREN {siren!r} -> platform {matricule_plateforme!r}.",
                 token=confirmation_token,
+                payload=payload,
             )
 
         body = CreateLigneAnnuaireBody(
@@ -668,11 +698,18 @@ def register_directory_tools(mcp: FastMCP) -> None:
         assert_not_read_only("FR_READ_ONLY")
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "replace_directory_line"
+        payload = {
+            "id_instance": id_instance,
+            "matricule_plateforme": matricule_plateforme,
+            "date_fin_effet": date_fin_effet,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="replace_directory_line",
+                action=action,
                 summary=f"Replace directory line {id_instance!r} entirely.",
                 token=confirmation_token,
+                payload=payload,
             )
 
         body = UpdatePutLigneAnnuaireBody(
@@ -712,11 +749,16 @@ def register_directory_tools(mcp: FastMCP) -> None:
         assert_not_read_only("FR_READ_ONLY")
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "delete_directory_line"
+        payload = {
+            "id_instance": id_instance,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="delete_directory_line",
+                action=action,
                 summary=f"Delete directory line {id_instance!r}. This is irreversible.",
                 token=confirmation_token,
+                payload=payload,
             )
 
         client = get_directory_client()

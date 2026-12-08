@@ -779,15 +779,37 @@ def register_ereporting_tools(mcp: FastMCP) -> None:
             return {"error": "invoices_json must be a JSON array."}
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "submit_transaction_report"
+        payload = {
+            "transmission_id": transmission_id,
+            "issue_datetime": issue_datetime,
+            "type_code": type_code,
+            "sender_id": sender_id,
+            "sender_id_scheme": sender_id_scheme,
+            "sender_name": sender_name,
+            "sender_role_code": sender_role_code,
+            "issuer_id": issuer_id,
+            "issuer_id_scheme": issuer_id_scheme,
+            "issuer_name": issuer_name,
+            "issuer_role_code": issuer_role_code,
+            "period_start": period_start,
+            "period_end": period_end,
+            "invoices_json": invoices_json,
+            "flow_type": flow_type,
+            "processing_rule": processing_rule,
+            "transmission_name": transmission_name,
+            "tracking_id": tracking_id,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="submit_transaction_report",
+                action=action,
                 summary=(
                     f"Submit {flow_type} e-reporting ({len(invoices)} invoice(s), "
                     f"period {period_start} to {period_end}, issuer {issuer_id_scheme}:{issuer_id}). "
                     "This transmits the FRR payload to the Approved Platform via POST /v1/flows."
                 ),
                 token=confirmation_token,
+                payload=payload,
             )
 
         try:
@@ -934,15 +956,37 @@ def register_ereporting_tools(mcp: FastMCP) -> None:
             return {"error": "invoices_json must be a JSON array."}
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "submit_payment_report"
+        payload = {
+            "transmission_id": transmission_id,
+            "issue_datetime": issue_datetime,
+            "type_code": type_code,
+            "sender_id": sender_id,
+            "sender_id_scheme": sender_id_scheme,
+            "sender_name": sender_name,
+            "sender_role_code": sender_role_code,
+            "issuer_id": issuer_id,
+            "issuer_id_scheme": issuer_id_scheme,
+            "issuer_name": issuer_name,
+            "issuer_role_code": issuer_role_code,
+            "period_start": period_start,
+            "period_end": period_end,
+            "invoices_json": invoices_json,
+            "flow_type": flow_type,
+            "processing_rule": processing_rule,
+            "transmission_name": transmission_name,
+            "tracking_id": tracking_id,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return gate.pending_response(
-                action="submit_payment_report",
+                action=action,
                 summary=(
                     f"Submit {flow_type} payment e-reporting ({len(invoices)} invoice(s), "
                     f"period {period_start} to {period_end}, issuer {issuer_id_scheme}:{issuer_id}). "
                     "This transmits the FRR payload to the Approved Platform via POST /v1/flows."
                 ),
                 token=confirmation_token,
+                payload=payload,
             )
 
         try:

@@ -187,16 +187,26 @@ def register_flow_tools(mcp: FastMCP) -> None:
         """
         assert_not_read_only("FR_READ_ONLY")
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "submit_flow"
+        payload = {
+            "file_base64": file_base64,
+            "file_name": file_name,
+            "flow_syntax": flow_syntax,
+            "processing_rule": processing_rule,
+            "flow_type": flow_type,
+            "tracking_id": tracking_id,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             ref = tracking_id or file_name
             return gate.pending_response(
-                action="submit_flow",
+                action=action,
                 summary=(
                     f"Submit {flow_type} ({flow_syntax}) to the Approved Platform "
                     f"[rule={processing_rule}, ref={ref!r}]. "
                     "This will transmit the invoice to the PPF and cannot be undone."
                 ),
                 token=confirmation_token,
+                payload=payload,
             )
 
         try:
@@ -546,16 +556,42 @@ def register_flow_tools(mcp: FastMCP) -> None:
             return {"error": str(exc)}
 
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "submit_lifecycle_status"
+        payload = {
+            "referenced_flow_id": referenced_flow_id,
+            "status_code": status_code,
+            "invoice_id": invoice_id,
+            "invoice_issue_date": invoice_issue_date,
+            "issuer_party_id": issuer_party_id,
+            "issuer_party_name": issuer_party_name,
+            "issuer_role_code": issuer_role_code,
+            "recipient_party_id": recipient_party_id,
+            "recipient_party_name": recipient_party_name,
+            "recipient_role_code": recipient_role_code,
+            "party_id_scheme": party_id_scheme,
+            "recipient_uri": recipient_uri,
+            "invoice_type_code": invoice_type_code,
+            "receipt_datetime": receipt_datetime,
+            "reason": reason,
+            "reason_code": reason_code,
+            "payment_date": payment_date,
+            "payment_amount": payment_amount,
+            "currency": currency,
+            "requested_action_code": requested_action_code,
+            "requested_action": requested_action,
+            "included_note": included_note,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             reason_note = f", reason={reason!r}" if reason else ""
             return gate.pending_response(
-                action="submit_lifecycle_status",
+                action=action,
                 summary=(
                     f"Emit lifecycle status {status_code!r} on invoice {invoice_id!r} "
                     f"(flow {referenced_flow_id!r}){reason_note}. "
                     "Refused and Cashed statuses are transmitted to PPF and cannot be retracted."
                 ),
                 token=confirmation_token,
+                payload=payload,
             )
 
         result = await client.submit_lifecycle_status(
