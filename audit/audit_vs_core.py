@@ -773,7 +773,6 @@ def run_check_6() -> CheckResult:
 # ---------------------------------------------------------------------------
 
 _ROUNDTRIP_PROFILE_URN = "urn:factur-x.eu:1p0:en16931"
-_ROUNDTRIP_FACTURX_SCHEME_ID = "urn:cen.eu:en16931:2017"
 
 
 def _build_roundtrip_invoice():
@@ -818,7 +817,8 @@ def run_check_8() -> CheckResult:
 
     This is the guardrail that would have caught FR-SC-1 (CII BT-24 profile
     URN emitted as a stray text= attribute with empty element text instead of
-    real element text + schemeID). Deliberately does not depend on the
+    real element text), and an attribute on that element, which the EN 16931
+    CII rules CII-DT-005 and BR-CL-11 reject. Deliberately does not depend on the
     optional saxonche/Schematron backend so it always runs in CI.
     """
     result = CheckResult(check_id="CHECK_8", name="CII/UBL structural roundtrip")
@@ -873,7 +873,7 @@ def run_check_8() -> CheckResult:
                     ),
                 )
             )
-        elif guideline_id.get("schemeID") != _ROUNDTRIP_FACTURX_SCHEME_ID:
+        elif guideline_id.attrib:
             result.findings.append(
                 CheckFinding(
                     check_id="CHECK_8",
@@ -881,8 +881,8 @@ def run_check_8() -> CheckResult:
                     severity=SEVERITY_BLOCKING,
                     symbol="FRCIISerializer",
                     message=(
-                        f"GuidelineSpecifiedDocumentContextParameter/ID schemeID is "
-                        f"{guideline_id.get('schemeID')!r}, expected {_ROUNDTRIP_FACTURX_SCHEME_ID!r}."
+                        "GuidelineSpecifiedDocumentContextParameter/ID must carry no attribute "
+                        f"(CII-DT-005, BR-CL-11), got {dict(guideline_id.attrib)!r}."
                     ),
                 )
             )
@@ -908,7 +908,7 @@ def run_check_8() -> CheckResult:
                         tag="[OK]",
                         severity=SEVERITY_OK,
                         symbol="FRCIISerializer/FRCIIParser",
-                        message="CII generate -> parse roundtrip preserves BT-24 profile URN and schemeID.",
+                        message="CII generate -> parse roundtrip preserves BT-24 profile URN, without schemeID.",
                     )
                 )
     except Exception as exc:  # noqa: BLE001

@@ -38,8 +38,9 @@ FACTURX_PROFILE_EN16931: str = "urn:factur-x.eu:1p0:en16931"
 FACTURX_PROFILE_EXTENDED: str = "urn:factur-x.eu:1p0:extended"
 FACTURX_PROFILE_XRECHNUNG: str = "urn:factur-x.eu:1p0:xrechnung"
 
-# CII schemeID attribute value for Factur-X profile URN elements
-# Source: Factur-X 1.09.2 spec §3.4
+# Deprecated: no longer used, kept only so that existing imports keep working.
+# Do not write it as schemeID on the CII BT-24 element: Factur-X 1.09.2 states that
+# no identification scheme is to be used there, and EN 16931 rule CII-DT-005 rejects it.
 FACTURX_SCHEME_ID: str = "urn:cen.eu:en16931:2017"
 
 # Profile URNs for BT-24 (NF XP Z12-012 v1.3 / v1.4 (June 2026)

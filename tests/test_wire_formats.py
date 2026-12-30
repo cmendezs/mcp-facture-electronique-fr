@@ -3,7 +3,8 @@ Unit tests for wire_formats.py (FR-TC-1, previously 0% coverage) and the
 related shared-hardening findings from the 2026-07 audit sweep.
 
 Covers:
-  - FR-SC-1  CII BT-24 profile URN: schemeID attribute + real element text,
+  - FR-SC-1  CII BT-24 profile URN: real element text and no attribute
+             (EN 16931 CII rules CII-DT-005 and BR-CL-11 reject schemeID),
              no stray text= attribute anywhere in the serialised tree, and a
              CII generate -> parse roundtrip on `profile`.
   - FR-SC-2  UBL BT-23 (<cbc:ProfileID>) emission once `business_process` is
@@ -23,7 +24,7 @@ from decimal import Decimal
 import pytest
 from lxml import etree
 
-from mcp_facture_electronique_fr.models import FACTURX_SCHEME_ID, FRInvoice, FRParty
+from mcp_facture_electronique_fr.models import FRInvoice, FRParty
 from mcp_facture_electronique_fr.tools.ereporting_tools import (
     _build_payment_report_xml,
     _build_transaction_report_xml,
@@ -101,7 +102,8 @@ class TestCIIProfileURN:
         [_PROFILE_URN_BY_STYLESHEET_KEY[key] for key in SUPPORTED_FACTURX_PROFILES],
         ids=list(SUPPORTED_FACTURX_PROFILES),
     )
-    def test_guideline_id_has_correct_text_and_scheme_id(self, profile: str) -> None:
+    def test_guideline_id_has_correct_text_and_no_attributes(self, profile: str) -> None:
+        """Factur-X 1.09.2 on BT-24: no identification scheme is to be used."""
         invoice = _sample_invoice(profile)
         xml_bytes = FRCIISerializer().serialize(invoice)
         root = etree.fromstring(xml_bytes)
@@ -113,7 +115,7 @@ class TestCIIProfileURN:
         )
         assert guideline_id is not None
         assert guideline_id.text == profile
-        assert guideline_id.get("schemeID") == FACTURX_SCHEME_ID
+        assert dict(guideline_id.attrib) == {}
 
     def test_no_stray_text_attribute_anywhere(self) -> None:
         """lxml's SubElement(**extra) turns a `text=` kwarg into a real XML

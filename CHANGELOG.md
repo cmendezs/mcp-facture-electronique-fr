@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.3] - 2026-12-31
+
+### Fixed
+- The CII output no longer carries `schemeID="urn:cen.eu:en16931:2017"` on `GuidelineSpecifiedDocumentContextParameter/ID` (BT-24). The EN 16931 CII rules CII-DT-005 and BR-CL-11 reject that attribute, so every invoice serialised by `FRCIISerializer` failed them. Factur-X 1.09.2 states for BT-24 that no identification scheme is to be used; the section 3.4 cited earlier as the source does not exist in that document.
+
+### Deprecated
+- `FACTURX_SCHEME_ID` is no longer used. The name stays importable from `mcp_facture_electronique_fr.models` for compatibility.
+
+---
+
 ## [0.9.2] - 2026-12-08
 
 ### Security
