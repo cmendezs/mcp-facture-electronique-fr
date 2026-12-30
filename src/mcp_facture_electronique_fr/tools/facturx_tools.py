@@ -44,7 +44,9 @@ def register_facturx_tools(mcp: FastMCP) -> None:
                     + ", ".join(SUPPORTED_FACTURX_PROFILES)
                     + ". EXTENDED-CTC-FR is validated against the generic EXTENDED "
                     "ruleset only — AFNOR has not published a CTC-FR-specific "
-                    "Schematron; French-specific rules beyond EXTENDED are not checked."
+                    "Schematron; French-specific rules beyond EXTENDED are not checked. "
+                    "The EXTENDED code list does not contain the EXTENDED-CTC-FR identifier "
+                    "(BT-24), so rule FX-SCH-A-000636 is always reported for it."
                 )
             ),
         ],

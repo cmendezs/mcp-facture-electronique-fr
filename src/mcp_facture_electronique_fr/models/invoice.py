@@ -10,6 +10,7 @@ extensions on FRParty. Validation delegates to core TaxIdentifier.
 
 from __future__ import annotations
 
+import warnings
 from typing import Annotated, Literal
 
 from mcp_einvoicing_core.en16931 import EN16931Invoice, EN16931Party
@@ -20,23 +21,39 @@ from pydantic import Field, field_validator, model_validator
 # Factur-X profile URN constants (NF XP Z12-012 / Factur-X 1.09.2)
 # Profile URNs are embedded in the CII payload as ram:ID in the
 # GuidelineSpecifiedDocumentContextParameter element.
+#
+# MINIMUM to EXTENDED: BT-24 row of the Factur-X 1.09.2 specification (PDF page 51),
+# identical to the code lists of the bundled Schematron.
+# XRECHNUNG: Factur-X 1.09.2 section 7.7 defers to the XRechnung specification. The
+# value is the XRechnung 3.0 identifier used by the ZUGFeRD 2.5.2 XRECHNUNG samples.
 # ---------------------------------------------------------------------------
 
 FacturXProfile = Literal[
     "urn:factur-x.eu:1p0:minimum",
     "urn:factur-x.eu:1p0:basicwl",
-    "urn:factur-x.eu:1p0:basic",
-    "urn:factur-x.eu:1p0:en16931",
-    "urn:factur-x.eu:1p0:extended",
-    "urn:factur-x.eu:1p0:xrechnung",
+    "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic",
+    "urn:cen.eu:en16931:2017",
+    "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended",
+    "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
 ]
 
 FACTURX_PROFILE_MINIMUM: str = "urn:factur-x.eu:1p0:minimum"
 FACTURX_PROFILE_BASICWL: str = "urn:factur-x.eu:1p0:basicwl"
-FACTURX_PROFILE_BASIC: str = "urn:factur-x.eu:1p0:basic"
-FACTURX_PROFILE_EN16931: str = "urn:factur-x.eu:1p0:en16931"
-FACTURX_PROFILE_EXTENDED: str = "urn:factur-x.eu:1p0:extended"
-FACTURX_PROFILE_XRECHNUNG: str = "urn:factur-x.eu:1p0:xrechnung"
+FACTURX_PROFILE_BASIC: str = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic"
+FACTURX_PROFILE_EN16931: str = "urn:cen.eu:en16931:2017"
+FACTURX_PROFILE_EXTENDED: str = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"
+FACTURX_PROFILE_XRECHNUNG: str = (
+    "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+)
+
+# Values that this package exposed before 0.10.0. The Factur-X Schematron rejects them.
+# FRInvoice replaces them, so that existing callers and documents keep working.
+_LEGACY_PROFILE_VALUES: dict[str, str] = {
+    "urn:factur-x.eu:1p0:basic": FACTURX_PROFILE_BASIC,
+    "urn:factur-x.eu:1p0:en16931": FACTURX_PROFILE_EN16931,
+    "urn:factur-x.eu:1p0:extended": FACTURX_PROFILE_EXTENDED,
+    "urn:factur-x.eu:1p0:xrechnung": FACTURX_PROFILE_XRECHNUNG,
+}
 
 # Deprecated: no longer used, kept only so that existing imports keep working.
 # Do not write it as schemeID on the CII BT-24 element: Factur-X 1.09.2 states that
@@ -161,7 +178,9 @@ class FRInvoice(EN16931Invoice):
     Accepted formats: Factur-X (PDF/A-3 + CII), UBL 2.1, CII (NF XP Z12-012).
 
     The `profile` field should be one of the FacturXProfile URNs for Factur-X
-    submissions, or FR_UBL_PROFILE_URN / FR_CII_PROFILE_URN for UBL/CII.
+    submissions, or FR_UBL_PROFILE_URN / FR_CII_PROFILE_URN for UBL/CII. The
+    short values used before 0.10.0 (for example `urn:factur-x.eu:1p0:basic`)
+    are replaced with the correct ones, with a DeprecationWarning.
 
     `business_process` (BT-23, inherited from EN16931Invoice) is distinct from
     `profile` (BT-24): callers route Chorus Pro / PDP business-process routing
@@ -174,3 +193,18 @@ class FRInvoice(EN16931Invoice):
 
     seller: FRParty = Field(..., description="Seller (BG-4) with optional SIRET/SIREN")
     buyer: FRParty = Field(..., description="Buyer (BG-7) with optional SIRET/SIREN")
+
+    @field_validator("profile")
+    @classmethod
+    def _replace_legacy_profile(cls, value: str) -> str:
+        """Replace a short Factur-X profile value used before 0.10.0."""
+        replacement = _LEGACY_PROFILE_VALUES.get(value)
+        if replacement is None:
+            return value
+        warnings.warn(
+            f"{value!r} is not a valid Factur-X profile identifier (BT-24); "
+            f"using {replacement!r} instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return replacement

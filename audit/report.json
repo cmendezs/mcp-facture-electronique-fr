@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-30T23:13:48.361500+00:00",
+  "generated_at": "2026-12-30T23:44:16.785805+00:00",
   "pkg_name": "mcp-facture-electronique-fr",
-  "pkg_version": "0.9.3",
+  "pkg_version": "0.10.0",
   "core_version": "1.42.2",
   "core_version_compatible": true,
   "exit_code": 1,

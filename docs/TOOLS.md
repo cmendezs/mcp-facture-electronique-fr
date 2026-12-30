@@ -559,4 +559,4 @@ is_valid=None instead of raising.
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `xml_content` | string | yes |  | Factur-X CII XML content to validate (the embedded XML, not the PDF/A-3). |
-| `profile` | string | yes |  | Factur-X profile to validate against. One of: MINIMUM, BASICWL, BASIC, EN16931, EXTENDED, EXTENDED-CTC-FR. EXTENDED-CTC-FR is validated against the generic EXTENDED ruleset only — AFNOR has not published a CTC-FR-specific Schematron; French-specific rules beyond EXTENDED are not checked. |
+| `profile` | string | yes |  | Factur-X profile to validate against. One of: MINIMUM, BASICWL, BASIC, EN16931, EXTENDED, EXTENDED-CTC-FR. EXTENDED-CTC-FR is validated against the generic EXTENDED ruleset only — AFNOR has not published a CTC-FR-specific Schematron; French-specific rules beyond EXTENDED are not checked. The EXTENDED code list does not contain the EXTENDED-CTC-FR identifier (BT-24), so rule FX-SCH-A-000636 is always reported for it. |

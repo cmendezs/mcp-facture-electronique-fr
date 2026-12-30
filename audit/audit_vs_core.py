@@ -772,7 +772,7 @@ def run_check_6() -> CheckResult:
 # CHECK 7 — CII / UBL generate -> parse structural roundtrip (FR-AG-2)
 # ---------------------------------------------------------------------------
 
-_ROUNDTRIP_PROFILE_URN = "urn:factur-x.eu:1p0:en16931"
+_ROUNDTRIP_PROFILE_URN = "urn:cen.eu:en16931:2017"
 
 
 def _build_roundtrip_invoice():

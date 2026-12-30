@@ -64,6 +64,19 @@ Expected output:
 
 ## Changelog
 
+### [0.10.0] - 2026-12-31
+#### Fixed
+- The Factur-X profile identifiers (BT-24) for BASIC, EN 16931 and EXTENDED now have the values given in Factur-X 1.09.2. The short values used before were rejected by the Factur-X Schematron (FX-SCH-A-000493, FX-SCH-A-000556, FX-SCH-A-000636), so every invoice written with one of these three profiles failed validation. New values:
+  - BASIC: `urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic`
+  - EN 16931: `urn:cen.eu:en16931:2017`
+  - EXTENDED: `urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended`
+- `FACTURX_PROFILE_XRECHNUNG` is now the XRechnung 3.0 identifier, `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0`. The previous value appears in no specification.
+#### Changed
+- `FacturXProfile` and the matching `FACTURX_PROFILE_*` constants carry the new values. Code that compares a profile with a hard-coded short value must be updated; code that uses the constants needs no change.
+- The `validate_facturx` documentation states that EXTENDED-CTC-FR documents always trigger FX-SCH-A-000636, because the EXTENDED code list does not contain their identifier.
+#### Deprecated
+- `FRInvoice` still accepts the short values `urn:factur-x.eu:1p0:basic`, `:en16931`, `:extended` and `:xrechnung`, from callers and from parsed documents. It replaces them with the correct value and emits a `DeprecationWarning`. `validate_facturx` checks the XML as received and still reports them.
+
 ### [0.9.3] - 2026-12-31
 #### Fixed
 - The CII output no longer carries `schemeID="urn:cen.eu:en16931:2017"` on `GuidelineSpecifiedDocumentContextParameter/ID` (BT-24). The EN 16931 CII rules CII-DT-005 and BR-CL-11 reject that attribute, so every invoice serialised by `FRCIISerializer` failed them. Factur-X 1.09.2 states for BT-24 that no identification scheme is to be used; the section 3.4 cited earlier as the source does not exist in that document.

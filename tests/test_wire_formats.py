@@ -19,18 +19,34 @@ Covers:
 
 from __future__ import annotations
 
+import warnings
 from decimal import Decimal
+from typing import get_args
 
 import pytest
 from lxml import etree
 
-from mcp_facture_electronique_fr.models import FRInvoice, FRParty
+from mcp_facture_electronique_fr.models import (
+    FACTURX_PROFILE_BASIC,
+    FACTURX_PROFILE_BASICWL,
+    FACTURX_PROFILE_EN16931,
+    FACTURX_PROFILE_EXTENDED,
+    FACTURX_PROFILE_MINIMUM,
+    FACTURX_PROFILE_XRECHNUNG,
+    FR_EXTENDED_CTC_FR_PROFILE_URN,
+    FacturXProfile,
+    FRInvoice,
+    FRParty,
+)
 from mcp_facture_electronique_fr.tools.ereporting_tools import (
     _build_payment_report_xml,
     _build_transaction_report_xml,
     _validate_against_xsd,
 )
-from mcp_facture_electronique_fr.validators import SUPPORTED_FACTURX_PROFILES
+from mcp_facture_electronique_fr.validators import (
+    SUPPORTED_FACTURX_PROFILES,
+    get_facturx_validator,
+)
 from mcp_facture_electronique_fr.wire_formats import (
     FRCIIParser,
     FRCIISerializer,
@@ -46,9 +62,9 @@ _RAM = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformation
 _PROFILE_URN_BY_STYLESHEET_KEY: dict[str, str] = {
     "MINIMUM": "urn:factur-x.eu:1p0:minimum",
     "BASICWL": "urn:factur-x.eu:1p0:basicwl",
-    "BASIC": "urn:factur-x.eu:1p0:basic",
-    "EN16931": "urn:factur-x.eu:1p0:en16931",
-    "EXTENDED": "urn:factur-x.eu:1p0:extended",
+    "BASIC": "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic",
+    "EN16931": "urn:cen.eu:en16931:2017",
+    "EXTENDED": "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended",
     "EXTENDED-CTC-FR": ("urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr"),
 }
 
@@ -132,6 +148,101 @@ class TestCIIProfileURN:
         xml_bytes = FRCIISerializer().serialize(invoice)
         parsed = FRCIIParser().parse(xml_bytes)
         assert parsed.profile == profile
+
+
+# ---------------------------------------------------------------------------
+# BT-24 values accepted by the bundled Factur-X 1.09.2 Schematron
+# ---------------------------------------------------------------------------
+
+_PROFILE_CONSTANT_BY_STYLESHEET_KEY: dict[str, str] = {
+    "MINIMUM": FACTURX_PROFILE_MINIMUM,
+    "BASICWL": FACTURX_PROFILE_BASICWL,
+    "BASIC": FACTURX_PROFILE_BASIC,
+    "EN16931": FACTURX_PROFILE_EN16931,
+    "EXTENDED": FACTURX_PROFILE_EXTENDED,
+}
+
+_LEGACY_PROFILES: dict[str, str] = {
+    "urn:factur-x.eu:1p0:basic": FACTURX_PROFILE_BASIC,
+    "urn:factur-x.eu:1p0:en16931": FACTURX_PROFILE_EN16931,
+    "urn:factur-x.eu:1p0:extended": FACTURX_PROFILE_EXTENDED,
+    "urn:factur-x.eu:1p0:xrechnung": FACTURX_PROFILE_XRECHNUNG,
+}
+
+
+def _guideline_errors(xml_bytes: bytes, stylesheet_key: str) -> list[dict]:
+    """Return the Schematron errors reported on the BT-24 element."""
+    result = get_facturx_validator(stylesheet_key).validate(
+        xml_bytes, profile=stylesheet_key, syntax="CII"
+    )
+    return [
+        error
+        for error in result.to_dict()["errors"]
+        if "GuidelineSpecifiedDocumentContextParameter" in error["location"]
+    ]
+
+
+class TestFacturXProfileValues:
+    @pytest.mark.parametrize("key", list(_PROFILE_CONSTANT_BY_STYLESHEET_KEY))
+    def test_serialised_bt24_passes_bundled_schematron(self, key: str) -> None:
+        profile = _PROFILE_CONSTANT_BY_STYLESHEET_KEY[key]
+        xml_bytes = FRCIISerializer().serialize(_sample_invoice(profile))
+        assert _guideline_errors(xml_bytes, key) == []
+
+    def test_schematron_check_detects_a_wrong_value(self) -> None:
+        """Guards the test above against passing because no rule fired."""
+        xml_bytes = FRCIISerializer().serialize(_sample_invoice(FACTURX_PROFILE_MINIMUM))
+        rule_ids = [error["rule_id"] for error in _guideline_errors(xml_bytes, "BASIC")]
+        assert rule_ids == ["FX-SCH-A-000493"]
+
+    def test_extended_ctc_fr_is_rejected_by_the_generic_extended_rules(self) -> None:
+        """Known limitation: the EXTENDED code list has no EXTENDED-CTC-FR entry."""
+        xml_bytes = FRCIISerializer().serialize(_sample_invoice(FR_EXTENDED_CTC_FR_PROFILE_URN))
+        rule_ids = [error["rule_id"] for error in _guideline_errors(xml_bytes, "EXTENDED-CTC-FR")]
+        assert rule_ids == ["FX-SCH-A-000636"]
+
+    def test_literal_matches_constants(self) -> None:
+        assert set(get_args(FacturXProfile)) == {
+            *_PROFILE_CONSTANT_BY_STYLESHEET_KEY.values(),
+            FACTURX_PROFILE_XRECHNUNG,
+        }
+
+    def test_xrechnung_value(self) -> None:
+        """No Factur-X ruleset covers XRECHNUNG (section 7.7), so the value is pinned here."""
+        assert FACTURX_PROFILE_XRECHNUNG == (
+            "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+        )
+
+
+class TestLegacyProfileValues:
+    @pytest.mark.parametrize(("legacy", "expected"), list(_LEGACY_PROFILES.items()))
+    def test_caller_value_is_replaced_with_a_warning(self, legacy: str, expected: str) -> None:
+        with pytest.warns(DeprecationWarning, match="Factur-X"):
+            invoice = _sample_invoice(legacy)
+        assert invoice.profile == expected
+
+    @pytest.mark.parametrize(("legacy", "expected"), list(_LEGACY_PROFILES.items()))
+    def test_incoming_cii_document_is_still_read(self, legacy: str, expected: str) -> None:
+        xml_bytes = FRCIISerializer().serialize(_sample_invoice(FACTURX_PROFILE_MINIMUM))
+        old_document = xml_bytes.replace(FACTURX_PROFILE_MINIMUM.encode(), legacy.encode())
+        assert legacy.encode() in old_document
+        with pytest.warns(DeprecationWarning, match="Factur-X"):
+            parsed = FRCIIParser().parse(old_document)
+        assert parsed.profile == expected
+
+    @pytest.mark.parametrize(
+        "profile",
+        [
+            *_PROFILE_CONSTANT_BY_STYLESHEET_KEY.values(),
+            FACTURX_PROFILE_XRECHNUNG,
+            FR_EXTENDED_CTC_FR_PROFILE_URN,
+            "urn:cen.eu:en16931:2017#conformant#urn:zugferd.de:2p0:extended",
+        ],
+    )
+    def test_other_values_are_kept_without_warning(self, profile: str) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            assert _sample_invoice(profile).profile == profile
 
 
 # ---------------------------------------------------------------------------
