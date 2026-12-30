@@ -17,7 +17,7 @@ import httpx
 from fastmcp import FastMCP
 from mcp_einvoicing_core.base_server import assert_not_read_only
 from mcp_einvoicing_core.confirmation import ConfirmationGate
-from mcp_einvoicing_core.exceptions import EInvoicingError
+from mcp_einvoicing_core.exceptions import EInvoicingError, UnsafePathError
 from pydantic import Field
 
 from mcp_facture_electronique_fr.clients.flow_client import FlowClient, LifecycleStatusCode
@@ -54,6 +54,8 @@ async def _check_flow_not_terminal(flow_id: str, client: FlowClient) -> None:
     """Raise ValueError if the flow is already in a terminal state."""
     try:
         metadata = await client.get_flow(flow_id=flow_id, doc_type="Metadata")
+    except UnsafePathError:
+        raise
     except (EInvoicingError, httpx.HTTPError):
         return  # cannot determine state; let the AP handle it
     if isinstance(metadata, dict):

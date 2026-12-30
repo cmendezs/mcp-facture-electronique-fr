@@ -64,6 +64,11 @@ Expected output:
 
 ## Changelog
 
+### [0.10.1] - 2026-12-31
+
+- Security: flow, webhook and directory tools validate identifiers before placing them in an API path, so a value such as `../flows/x` can no longer redirect a request to another endpoint of the platform.
+- Core pin raised to `>=1.43.0`.
+
 ### [0.10.0] - 2026-12-31
 #### Fixed
 - The Factur-X profile identifiers (BT-24) for BASIC, EN 16931 and EXTENDED now have the values given in Factur-X 1.09.2. The short values used before were rejected by the Factur-X Schematron (FX-SCH-A-000493, FX-SCH-A-000556, FX-SCH-A-000636), so every invoice written with one of these three profiles failed validation. New values:

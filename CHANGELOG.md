@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.10.1] - 2026-12-31
+
+### Security
+- Flow, webhook and directory tools validate identifiers before placing them in an API path. A value such as `../flows/x` or `x?y` could previously redirect the request, including PATCH, PUT and DELETE, to another endpoint of the configured platform. Routing and addressing identifiers are percent-encoded, since they may contain `/`.
+
+### Changed
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.43.0`.
+
+---
+
 ## [0.10.0] - 2026-12-31
 
 ### Fixed

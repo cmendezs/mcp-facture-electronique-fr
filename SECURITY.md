@@ -8,8 +8,8 @@ stay supported.
 
 | Version | Supported |
 |---|---|
-| 0.8.x | Yes |
-| < 0.8.0 | No |
+| Latest published minor | Yes |
+| Anything older | No |
 
 ## Reporting a vulnerability
 

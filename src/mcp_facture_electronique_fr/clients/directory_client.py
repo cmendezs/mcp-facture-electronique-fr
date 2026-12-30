@@ -18,10 +18,14 @@ Inherits BaseEInvoicingClient from mcp-einvoicing-core, which provides:
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
+from urllib.parse import quote
 
 import httpx
+from mcp_einvoicing_core.exceptions import UnsafePathError
 from mcp_einvoicing_core.http_client import AuthMode, BaseEInvoicingClient, TokenCache
+from mcp_einvoicing_core.path_safety import safe_path_segment
 
 from mcp_facture_electronique_fr.config import PAConfig, get_config, get_shared_token_cache
 from mcp_facture_electronique_fr.models.annuaire import (
@@ -34,6 +38,25 @@ from mcp_facture_electronique_fr.models.annuaire import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _siren(value: str) -> str:
+    return safe_path_segment(value, "siren", r"[0-9]{9}")
+
+
+def _siret(value: str) -> str:
+    return safe_path_segment(value, "siret", r"[0-9]{14}")
+
+
+def _instance(value: str) -> str:
+    return safe_path_segment(value, "id_instance")
+
+
+def _code(value: str, max_length: int) -> str:
+    """Validate and encode a routing or addressing identifier, which may contain ``/``."""
+    if re.fullmatch(rf"[-_/@A-Za-z0-9]{{1,{max_length}}}", value) is None:
+        raise UnsafePathError(f"Invalid directory identifier: {value!r}")
+    return quote(value, safe="")
 
 
 class DirectoryClient(BaseEInvoicingClient):
@@ -103,12 +126,12 @@ class DirectoryClient(BaseEInvoicingClient):
 
     async def get_company_by_siren(self, siren: str) -> dict[str, Any]:
         """GET /siren/code-insee:{siren} — Look up a legal unit by SIREN."""
-        response = await self._request("GET", f"/siren/code-insee:{siren}")
+        response = await self._request("GET", f"/siren/code-insee:{_siren(siren)}")
         return response.json()
 
     async def get_company_by_id_instance(self, id_instance: str) -> dict[str, Any]:
         """GET /siren/id-instance:{id-instance} — Look up a legal unit by directory instance ID."""
-        response = await self._request("GET", f"/siren/id-instance:{id_instance}")
+        response = await self._request("GET", f"/siren/id-instance:{_instance(id_instance)}")
         return response.json()
 
     # ------------------------------------------------------------------
@@ -144,12 +167,12 @@ class DirectoryClient(BaseEInvoicingClient):
 
     async def get_establishment_by_siret(self, siret: str) -> dict[str, Any]:
         """GET /siret/code-insee:{siret} — Look up an establishment by SIRET."""
-        response = await self._request("GET", f"/siret/code-insee:{siret}")
+        response = await self._request("GET", f"/siret/code-insee:{_siret(siret)}")
         return response.json()
 
     async def get_establishment_by_id_instance(self, id_instance: str) -> dict[str, Any]:
         """GET /siret/id-instance:{id-instance} — Look up an establishment by directory instance ID."""
-        response = await self._request("GET", f"/siret/id-instance:{id_instance}")
+        response = await self._request("GET", f"/siret/id-instance:{_instance(id_instance)}")
         return response.json()
 
     # ------------------------------------------------------------------
@@ -188,13 +211,14 @@ class DirectoryClient(BaseEInvoicingClient):
     ) -> dict[str, Any]:
         """GET /code-routage/siret:{siret}/code:{identifiant-routage}."""
         response = await self._request(
-            "GET", f"/code-routage/siret:{siret}/code:{identifiant_routage}"
+            "GET",
+            f"/code-routage/siret:{_siret(siret)}/code:{_code(identifiant_routage, 100)}",
         )
         return response.json()
 
     async def get_routing_code_by_id_instance(self, id_instance: str) -> dict[str, Any]:
         """GET /code-routage/id-instance:{id-instance}."""
-        response = await self._request("GET", f"/code-routage/id-instance:{id_instance}")
+        response = await self._request("GET", f"/code-routage/id-instance:{_instance(id_instance)}")
         return response.json()
 
     async def create_routing_code(self, body: CreateCodeRoutageBody) -> dict[str, Any]:
@@ -210,7 +234,7 @@ class DirectoryClient(BaseEInvoicingClient):
         """PATCH /code-routage/id-instance:{id-instance} — Partial update (updatePatchCodeRoutageBody)."""
         response = await self._request(
             "PATCH",
-            f"/code-routage/id-instance:{id_instance}",
+            f"/code-routage/id-instance:{_instance(id_instance)}",
             json=body.model_dump(by_alias=True, exclude_none=True),
         )
         if response.status_code == 204:
@@ -223,7 +247,7 @@ class DirectoryClient(BaseEInvoicingClient):
         """PUT /code-routage/id-instance:{id-instance} — Full replace (updatePutCodeRoutageBody)."""
         response = await self._request(
             "PUT",
-            f"/code-routage/id-instance:{id_instance}",
+            f"/code-routage/id-instance:{_instance(id_instance)}",
             json=body.model_dump(by_alias=True, exclude_none=True),
         )
         if response.status_code == 204:
@@ -266,12 +290,16 @@ class DirectoryClient(BaseEInvoicingClient):
 
     async def get_directory_line_by_code(self, identifiant_adressage: str) -> dict[str, Any]:
         """GET /ligne-annuaire/code:{identifiant-adressage}."""
-        response = await self._request("GET", f"/ligne-annuaire/code:{identifiant_adressage}")
+        response = await self._request(
+            "GET", f"/ligne-annuaire/code:{_code(identifiant_adressage, 125)}"
+        )
         return response.json()
 
     async def get_directory_line(self, id_instance: str) -> dict[str, Any]:
         """GET /ligne-annuaire/id-instance:{id-instance}."""
-        response = await self._request("GET", f"/ligne-annuaire/id-instance:{id_instance}")
+        response = await self._request(
+            "GET", f"/ligne-annuaire/id-instance:{_instance(id_instance)}"
+        )
         return response.json()
 
     async def create_directory_line(self, body: CreateLigneAnnuaireBody) -> dict[str, Any]:
@@ -287,7 +315,7 @@ class DirectoryClient(BaseEInvoicingClient):
         """PATCH /ligne-annuaire/id-instance:{id-instance} — Partial update (updatePatchLigneAnnuaireBody)."""
         response = await self._request(
             "PATCH",
-            f"/ligne-annuaire/id-instance:{id_instance}",
+            f"/ligne-annuaire/id-instance:{_instance(id_instance)}",
             json=body.model_dump(by_alias=True, exclude_none=True),
         )
         if response.status_code == 204:
@@ -300,7 +328,7 @@ class DirectoryClient(BaseEInvoicingClient):
         """PUT /ligne-annuaire/id-instance:{id-instance} — Full replace (updatePutLigneAnnuaireBody)."""
         response = await self._request(
             "PUT",
-            f"/ligne-annuaire/id-instance:{id_instance}",
+            f"/ligne-annuaire/id-instance:{_instance(id_instance)}",
             json=body.model_dump(by_alias=True, exclude_none=True),
         )
         if response.status_code == 204:
@@ -309,7 +337,9 @@ class DirectoryClient(BaseEInvoicingClient):
 
     async def delete_directory_line(self, id_instance: str) -> dict[str, Any]:
         """DELETE /ligne-annuaire/id-instance:{id-instance}."""
-        response = await self._request("DELETE", f"/ligne-annuaire/id-instance:{id_instance}")
+        response = await self._request(
+            "DELETE", f"/ligne-annuaire/id-instance:{_instance(id_instance)}"
+        )
         if response.status_code == 204:
             return {"status": "deleted", "idInstance": id_instance}
         return response.json()

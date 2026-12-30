@@ -26,6 +26,7 @@ from mcp_einvoicing_core.base_server import (
     SubmitResult,
 )
 from mcp_einvoicing_core.http_client import AuthMode, BaseEInvoicingClient, TokenCache
+from mcp_einvoicing_core.path_safety import safe_path_segment
 
 from mcp_facture_electronique_fr.config import PAConfig, get_config, get_shared_token_cache
 
@@ -292,7 +293,8 @@ class FlowClient(BaseEInvoicingClient, BaseLifecycleManager):
 
     async def get_flow(self, flow_id: str, doc_type: str = "Metadata") -> dict[str, Any] | bytes:
         """GET /v1/flows/{flowId} — Retrieve a flow by identifier."""
-        response = await self._request("GET", f"/v1/flows/{flow_id}", params={"docType": doc_type})
+        segment = safe_path_segment(flow_id, "flow_id")
+        response = await self._request("GET", f"/v1/flows/{segment}", params={"docType": doc_type})
         if doc_type == "Metadata":
             return response.json()
         return response.content
@@ -385,19 +387,22 @@ class FlowClient(BaseEInvoicingClient, BaseLifecycleManager):
 
     async def get_webhook(self, webhook_uid: str) -> dict[str, Any]:
         """GET /v1/webhooks/{webhookUid} — Get a webhook's full details."""
-        response = await self._request("GET", f"/v1/webhooks/{webhook_uid}")
+        segment = safe_path_segment(webhook_uid, "webhook_uid")
+        response = await self._request("GET", f"/v1/webhooks/{segment}")
         return response.json()
 
     async def update_webhook(self, webhook_uid: str, patch: dict[str, Any]) -> dict[str, Any]:
         """PATCH /v1/webhooks/{webhookUid} — Update a webhook's technical parameters."""
-        response = await self._request("PATCH", f"/v1/webhooks/{webhook_uid}", json=patch)
+        segment = safe_path_segment(webhook_uid, "webhook_uid")
+        response = await self._request("PATCH", f"/v1/webhooks/{segment}", json=patch)
         if response.status_code == 204:
             return {"status": "updated", "webhookUid": webhook_uid}
         return response.json()
 
     async def delete_webhook(self, webhook_uid: str) -> dict[str, Any]:
         """DELETE /v1/webhooks/{webhookUid} — Delete a webhook subscription."""
-        response = await self._request("DELETE", f"/v1/webhooks/{webhook_uid}")
+        segment = safe_path_segment(webhook_uid, "webhook_uid")
+        response = await self._request("DELETE", f"/v1/webhooks/{segment}")
         if response.status_code == 204:
             return {"status": "deleted", "webhookUid": webhook_uid}
         return response.json()
