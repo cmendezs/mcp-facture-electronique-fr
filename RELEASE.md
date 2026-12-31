@@ -64,6 +64,16 @@ Expected output:
 
 ## Changelog
 
+### [0.11.0] - 2026-12-31
+#### Fixed
+- `FRParty.siren` and `FRParty.siret` were accepted and never written by `FRUBLSerializer` and `FRCIISerializer`. `siren` is now written as the legal registration identifier (BT-30 / BT-47) with scheme `0002`, and `siret` as a party identifier (BT-29 / BT-46) with scheme `0009`, ahead of any other `identifiers`.
+#### Changed
+- `FRUBLParser` and `FRCIIParser` read them back into `siren` and `siret`. A value that is not a valid SIREN or SIRET, or one of several `0009` identifiers, stays in `legal_registration_id` or `identifiers`.
+- `FRParty` refuses a `legal_registration_id` or scheme that contradicts `siren`, and a `0009` identifier that contradicts `siret`. The same value given twice is written once. To write another value as BT-30 / BT-47, leave `siren` unset.
+- The XML of an invoice whose parties have a SIREN or SIRET now contains these elements.
+- In Factur-X EN 16931, a buyer may have one identifier with a scheme (FX-SCH-A-000164). A buyer with a `siret` and another identifier with a scheme therefore fails validation.
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.44.1`.
+
 ### [0.10.1] - 2026-12-31
 
 - Security: flow, webhook and directory tools validate identifiers before placing them in an API path, so a value such as `../flows/x` can no longer redirect a request to another endpoint of the platform.

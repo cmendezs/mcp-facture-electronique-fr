@@ -13,7 +13,11 @@ from __future__ import annotations
 import warnings
 from typing import Annotated, Literal
 
-from mcp_einvoicing_core.en16931 import EN16931Invoice, EN16931Party
+from mcp_einvoicing_core.en16931 import (
+    EN16931Invoice,
+    EN16931Party,
+    EN16931PartyIdentifier,
+)
 from mcp_einvoicing_core.models import TaxIdentifier
 from pydantic import Field, field_validator, model_validator
 
@@ -73,6 +77,11 @@ FR_EXTENDED_CTC_FR_PROFILE_URN: str = (
 )
 
 
+# ISO 6523 ICD codes of the French identifiers.
+SIREN_SCHEME_ID = "0002"
+SIRET_SCHEME_ID = "0009"
+
+
 # ---------------------------------------------------------------------------
 # Party model
 # ---------------------------------------------------------------------------
@@ -85,6 +94,16 @@ class FRParty(EN16931Party):
     SIREN: 9-digit INSEE enterprise identifier.
     Both use the Luhn check-digit algorithm, enforced by the field_validators
     below via TaxIdentifier.validate_fr_siret/siren in core.
+
+    In UBL and CII, `siren` is written as the legal registration identifier
+    (BT-30 / BT-47) with scheme 0002, and `siret` as a party identifier
+    (BT-29 / BT-46) with scheme 0009, ahead of any other `identifiers`.
+
+    The same value may also be given in `legal_registration_id` or
+    `identifiers`; it is written once. A different value there is refused:
+    a `legal_registration_id` or its scheme that contradicts `siren`, or a
+    0009 identifier that contradicts `siret`. To write something else as
+    BT-30 / BT-47, leave `siren` unset.
     """
 
     siret: Annotated[
@@ -155,6 +174,48 @@ class FRParty(EN16931Party):
             msg = f"Invalid TVA intracommunautaire: {error}"
             raise ValueError(msg)
         return v.replace(" ", "").upper()
+
+    def with_wire_identifiers(self) -> FRParty:
+        """Return a copy with `siren` and `siret` in the EN 16931 fields.
+
+        Raises:
+            ValueError: `siren` or `siret` contradicts `legal_registration_id`,
+                its scheme or `identifiers`.
+        """
+        update: dict[str, object] = {}
+        if self.siren:
+            if self.legal_registration_id not in (None, self.siren):
+                msg = (
+                    "siren and legal_registration_id are both BT-30 / BT-47 and differ. "
+                    "Set only one of them."
+                )
+                raise ValueError(msg)
+            if self.legal_registration_id_scheme not in (None, SIREN_SCHEME_ID):
+                msg = f"legal_registration_id_scheme of a siren must be {SIREN_SCHEME_ID}."
+                raise ValueError(msg)
+            update["legal_registration_id"] = self.siren
+            update["legal_registration_id_scheme"] = SIREN_SCHEME_ID
+        if self.siret:
+            siret = EN16931PartyIdentifier(id=self.siret, scheme_id=SIRET_SCHEME_ID)
+            others = []
+            for identifier in self.identifiers:
+                if identifier.id == self.siret and identifier.scheme_id in (None, SIRET_SCHEME_ID):
+                    siret.scheme_name = siret.scheme_name or identifier.scheme_name
+                elif identifier.scheme_id == SIRET_SCHEME_ID:
+                    msg = (
+                        f"siret and an identifier with scheme {SIRET_SCHEME_ID} differ. "
+                        "Set only one of them."
+                    )
+                    raise ValueError(msg)
+                else:
+                    others.append(identifier)
+            update["identifiers"] = [siret, *others]
+        return self.model_copy(update=update)
+
+    @model_validator(mode="after")
+    def _check_identifier_conflicts(self) -> FRParty:
+        self.with_wire_identifiers()
+        return self
 
     @model_validator(mode="after")
     def _sync_tva_to_vat_id(self) -> FRParty:
