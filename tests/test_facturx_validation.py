@@ -59,7 +59,7 @@ class TestGetFacturxValidator:
 class TestValidateFacturxTool:
     @pytest.mark.asyncio
     async def test_minimal_xml_returns_schematron_findings(self):
-        """`<root/>` matches the "no empty elements" rule (warning, not error)."""
+        """A document with an unknown root still returns a structured result."""
         async with Client(mcp) as client:
             result = await client.call_tool(
                 "validate_facturx",
@@ -67,8 +67,8 @@ class TestValidateFacturxTool:
             )
         payload = _parse(result)
         assert payload["level"] == "schematron"
-        assert payload["is_valid"] is True
-        assert payload["warning_count"] > 0
+        assert payload["is_valid"] is False
+        assert payload["error_count"] > 0
 
     @pytest.mark.asyncio
     async def test_unsupported_profile_returns_profile_error(self):

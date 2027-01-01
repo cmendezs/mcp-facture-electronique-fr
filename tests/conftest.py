@@ -1,18 +1,20 @@
 """
 Fixture discovery for the bundled AFNOR worked examples under specs/.
 
-specs/ is excluded from both the wheel and sdist (see pyproject.toml), so a
-wheel-installed copy of this package has no specs/ directory. Collection
-must not fail in that case — tests parametrized over these fixtures are
+Without a local copy of those examples, collection
+must not fail — tests parametrized over these fixtures are
 skipped instead.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 _PACKAGE_ROOT = Path(__file__).parent.parent
-_SPECS_DIR = _PACKAGE_ROOT / "specs"
+# The AFNOR worked examples are not distributed with this repository. Point
+# AFNOR_SPECS_DIR at a local copy to run the tests that use them.
+_SPECS_DIR = Path(os.environ.get("AFNOR_SPECS_DIR") or _PACKAGE_ROOT / "specs")
 _ANNEX_B_ROOT = (
     _SPECS_DIR
     / "XP_Z12-014_V1.4_annexes"
@@ -21,7 +23,7 @@ _ANNEX_B_ROOT = (
 )
 _CDAR_EXAMPLES_DIR = _SPECS_DIR / "examples" / "cdar"
 
-SPECS_AVAILABLE: bool = _SPECS_DIR.is_dir()
+SPECS_AVAILABLE: bool = _ANNEX_B_ROOT.is_dir()
 
 
 def _profile_from_filename(name: str) -> str | None:

@@ -28,7 +28,9 @@ from tests.conftest import (
     discover_cdar_examples,
 )
 
-pytestmark = pytest.mark.skipif(not SPECS_AVAILABLE, reason="specs/ not bundled in this install")
+pytestmark = pytest.mark.skipif(
+    not SPECS_AVAILABLE, reason="AFNOR examples not available (AFNOR_SPECS_DIR)"
+)
 
 _RSM_CII_NS = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
 _RSM_CDAR_NS = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100"
