@@ -22,13 +22,17 @@ from mcp_einvoicing_core.models import TaxIdentifier
 from pydantic import Field, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
-# Factur-X profile URN constants (NF XP Z12-012 / Factur-X 1.09.2)
+# Factur-X profile URN constants (NF XP Z12-012 / Factur-X 1.10)
 # Profile URNs are embedded in the CII payload as ram:ID in the
 # GuidelineSpecifiedDocumentContextParameter element.
 #
-# MINIMUM to EXTENDED: BT-24 row of the Factur-X 1.09.2 specification (PDF page 51),
+# MINIMUM to EXTENDED: BT-24 table of the Factur-X 1.10 specification (PDF page 2),
 # identical to the code lists of the bundled Schematron.
-# XRECHNUNG: Factur-X 1.09.2 section 7.7 defers to the XRechnung specification. The
+#
+# Usage limits in France (Factur-X 1.10, PDF pages 14 and 110): MINIMUM does not
+# conform to the e-invoicing reform, BASIC WL is allowed only until 2027-09-01, and
+# XRECHNUNG must not be used between two French parties (BR-HYBRID-FR-01).
+# XRECHNUNG: Factur-X 1.10 section 7.7 defers to the XRechnung specification. The
 # value is the XRechnung 3.0 identifier used by the ZUGFeRD 2.5.2 XRECHNUNG samples.
 # ---------------------------------------------------------------------------
 
@@ -60,7 +64,7 @@ _LEGACY_PROFILE_VALUES: dict[str, str] = {
 }
 
 # Deprecated: no longer used, kept only so that existing imports keep working.
-# Do not write it as schemeID on the CII BT-24 element: Factur-X 1.09.2 states that
+# Do not write it as schemeID on the CII BT-24 element: Factur-X 1.10 states that
 # no identification scheme is to be used there, and EN 16931 rule CII-DT-005 rejects it.
 FACTURX_SCHEME_ID: str = "urn:cen.eu:en16931:2017"
 

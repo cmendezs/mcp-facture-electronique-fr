@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.12.0] - 2027-01-01
+
+### Changed
+- `validate_facturx` uses the Factur-X 1.10 / ZUGFeRD 2.6 Schematron rules, which apply from 2027-01-04. They replace the 1.09.2 rules for all profiles (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED). The same XML can give a different result than with 0.11.0.
+- The profile identifiers (BT-24) are unchanged.
+- The `validate_facturx` description states the limits that Factur-X 1.10 sets in France and that the Schematron check does not enforce: MINIMUM does not conform to the e-invoicing reform, BASIC WL is allowed only until 2027-09-01, and the XRECHNUNG profile must not be used between two French parties (BR-HYBRID-FR-01).
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.45.0`, also in the `xslt2` extra, which now has the `<2.0.0` upper bound.
+
+---
+
 ## [0.11.0] - 2026-12-31
 
 ### Fixed

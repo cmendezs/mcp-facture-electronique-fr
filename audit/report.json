@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-31T16:49:08.358627+00:00",
+  "generated_at": "2027-01-01T20:10:02.912929+00:00",
   "pkg_name": "mcp-facture-electronique-fr",
-  "pkg_version": "0.11.0",
-  "core_version": "1.44.1",
+  "pkg_version": "0.12.0",
+  "core_version": "1.45.0",
   "core_version_compatible": true,
   "exit_code": 1,
   "total_blocking": 0,
-  "total_warnings": 31,
+  "total_warnings": 37,
   "checks": [
     {
       "check_id": "CHECK_1",
@@ -15,7 +15,7 @@
       "skipped": false,
       "skip_reason": "",
       "blocking_count": 0,
-      "warning_count": 31,
+      "warning_count": 37,
       "findings": [
         {
           "check_id": "CHECK_1",
@@ -399,8 +399,8 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
-          "symbol": "mcp_einvoicing_core.en16931.Annotated",
-          "message": "Core symbol 'Annotated' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+          "symbol": "mcp_einvoicing_core.en16931.Any",
+          "message": "Core symbol 'Any' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -436,6 +436,20 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.en16931.EN16931Attachment",
           "message": "Core symbol 'EN16931Attachment' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931Delivery",
+          "message": "Core symbol 'EN16931Delivery' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931DeliveryAddress",
+          "message": "Core symbol 'EN16931DeliveryAddress' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -511,8 +525,29 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931PintAllowanceCharge",
+          "message": "Core symbol 'EN16931PintAllowanceCharge' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931PintAttachment",
+          "message": "Core symbol 'EN16931PintAttachment' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.en16931.EN16931PintInvoice",
           "message": "Core symbol 'EN16931PintInvoice' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931PintLineItem",
+          "message": "Core symbol 'EN16931PintLineItem' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -891,6 +926,13 @@
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.pdf.PDFEmbedder",
           "message": "Intentionally overridden by mcp-facture-electronique-fr."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.pdf.datetime",
+          "message": "Core symbol 'datetime' is neither imported by mcp-facture-electronique-fr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -1528,7 +1570,7 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp-einvoicing-core",
-          "message": "Installed: 1.44.1 | Declared range: >=1.44.1,<2.0.0 | Compatible: True"
+          "message": "Installed: 1.45.0 | Declared range: >=1.45.0,<2.0.0 | Compatible: True"
         }
       ]
     },
@@ -1631,14 +1673,14 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_facture_electronique_fr.validators._RESOURCES_DIR",
-          "message": "mcp_facture_electronique_fr.validators._RESOURCES_DIR resolves to /Users/christophe/Documents/Claude/Projects/mcp-einvoicing/mcp-facture-electronique-fr/src/mcp_facture_electronique_fr/resources/facturx, inside the installed package."
+          "message": "mcp_facture_electronique_fr.validators._RESOURCES_DIR resolves to /Users/christophe/.cache/uv/archive-v0/XjLMVoOp2Kohvlz9i9Ysk/lib/python3.14/site-packages/mcp_facture_electronique_fr/resources/facturx, inside the installed package."
         },
         {
           "check_id": "CHECK_7",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_facture_electronique_fr.tools.ereporting_tools._XSD_DIR",
-          "message": "mcp_facture_electronique_fr.tools.ereporting_tools._XSD_DIR resolves to /Users/christophe/Documents/Claude/Projects/mcp-einvoicing/mcp-facture-electronique-fr/src/mcp_facture_electronique_fr/resources/dgfip/xsd, inside the installed package."
+          "message": "mcp_facture_electronique_fr.tools.ereporting_tools._XSD_DIR resolves to /Users/christophe/.cache/uv/archive-v0/XjLMVoOp2Kohvlz9i9Ysk/lib/python3.14/site-packages/mcp_facture_electronique_fr/resources/dgfip/xsd, inside the installed package."
         }
       ]
     },

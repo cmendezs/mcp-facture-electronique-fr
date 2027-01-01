@@ -8,7 +8,7 @@ Extends the core EN 16931 UBL 2.1 and CII serialisers/parsers with:
     FRCIIParser       — CII XML → FRInvoice
 
 The BT-24 element (GuidelineSpecifiedDocumentContextParameter/ID) carries the
-profile URN as text and no schemeID attribute: Factur-X 1.09.2 (BT-24 row of the
+profile URN as text and no schemeID attribute: Factur-X 1.10 (BT-24 row of the
 profile tables) states that no identification scheme is to be used, and the
 EN 16931 CII rules CII-DT-005 and BR-CL-11 reject the attribute.
 

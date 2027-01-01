@@ -549,8 +549,13 @@ Scope: Schematron (SVRL) business-rule validation only, no XSD structural
 check. Returns is_valid, errors, and warnings (rule_id, location, text).
 Use this before embedding the XML into a PDF/A-3 or submitting via submit_flow.
 
+A valid result does not mean the profile may be used. Per Factur-X 1.10,
+in France MINIMUM does not conform to the e-invoicing reform, BASIC WL is
+allowed only until 2027-09-01, and XRECHNUNG must not be used between two
+French parties (BR-HYBRID-FR-01).
+
 Requires the optional `saxonche` extra (FR-XSLT2-1, resolved in
-mcp-einvoicing-core 1.14.0): the bundled Factur-X 1.09.2 Schematron
+mcp-einvoicing-core 1.14.0): the bundled Factur-X 1.10 Schematron
 stylesheets require XSLT 2.0, which lxml/libxslt (XSLT 1.0 only) cannot
 compile. Install with `pip install mcp-facture-electronique-fr[xslt2]`.
 If it is missing, this tool returns level="unavailable" with

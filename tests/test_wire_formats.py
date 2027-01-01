@@ -119,7 +119,7 @@ class TestCIIProfileURN:
         ids=list(SUPPORTED_FACTURX_PROFILES),
     )
     def test_guideline_id_has_correct_text_and_no_attributes(self, profile: str) -> None:
-        """Factur-X 1.09.2 on BT-24: no identification scheme is to be used."""
+        """Factur-X 1.10 on BT-24: no identification scheme is to be used."""
         invoice = _sample_invoice(profile)
         xml_bytes = FRCIISerializer().serialize(invoice)
         root = etree.fromstring(xml_bytes)
@@ -151,7 +151,7 @@ class TestCIIProfileURN:
 
 
 # ---------------------------------------------------------------------------
-# BT-24 values accepted by the bundled Factur-X 1.09.2 Schematron
+# BT-24 values accepted by the bundled Factur-X 1.10 Schematron
 # ---------------------------------------------------------------------------
 
 _PROFILE_CONSTANT_BY_STYLESHEET_KEY: dict[str, str] = {
